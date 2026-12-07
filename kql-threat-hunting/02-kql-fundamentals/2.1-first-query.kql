@@ -1,0 +1,19 @@
+// 2.1 Your first query: table, take, where, project
+// The pipe | passes the result of one line to the next. Read top to bottom.
+
+// Peek at a table before writing filters: which columns exist, what do values look like?
+DeviceLogonEvents
+| take 10
+
+// Keep only successful logons.
+// == is an exact, case-sensitive match. In the lab:
+//   == "LogonSuccess"  -> 9,644 rows
+//   == "logonsuccess"  -> 0 rows (wrong case)
+//   =~ "logonsuccess"  -> 9,644 rows (=~ ignores case)
+DeviceLogonEvents
+| where ActionType == "LogonSuccess"
+
+// Choose only the columns that tell the story (like hiding columns in Excel)
+DeviceLogonEvents
+| where ActionType == "LogonSuccess"
+| project Timestamp, DeviceName, AccountName, ActionType

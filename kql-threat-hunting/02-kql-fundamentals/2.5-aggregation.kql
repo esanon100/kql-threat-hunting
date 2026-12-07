@@ -1,0 +1,31 @@
+// 2.5 Counting and aggregating
+// Raw events show details. summarize shows PATTERNS. Read "by" as "per".
+
+// One total
+DeviceLogonEvents
+| where Timestamp > ago(24h)
+| count
+
+// Per group: 18,205 events collapsed into 3 rows
+//   LogonSuccess 10,735 · LogonAttempted 6,191 · LogonFailed 1,279
+DeviceLogonEvents
+| where Timestamp > ago(24h)
+| summarize Events = count() by ActionType
+| order by Events desc
+
+// How many different accounts logged in to each device
+DeviceLogonEvents
+| where Timestamp > ago(24h)
+| summarize UniqueUsers = dcount(AccountName) by DeviceName
+
+// First and last time each IP was seen
+DeviceLogonEvents
+| where Timestamp > ago(24h)
+| where isnotempty(RemoteIP)
+| summarize FirstSeen = min(Timestamp), LastSeen = max(Timestamp) by RemoteIP
+
+// Mistakes I made and fixed:
+// 1) "| count | summarize count() by ActionType" fails. count collapses the table
+//    to one column, so ActionType no longer exists for the next line.
+// 2) Two summarize lines in a row: the first one removes the columns the second needs.
+// "Failed to resolve ... named X" usually means column X doesn't exist at that point in the pipe.
