@@ -1,0 +1,19 @@
+// 2.4 Sorting and limiting
+// take = any N rows (a quick peek). top = the first N after sorting (evidence).
+
+// The 100 newest failed logons: sort first, THEN limit
+DeviceLogonEvents
+| where Timestamp > ago(24h)
+| where ActionType == "LogonFailed"
+| order by Timestamp desc
+| take 100
+
+// Same idea in one step
+DeviceLogonEvents
+| where Timestamp > ago(24h)
+| where ActionType == "LogonFailed"
+| top 10 by Timestamp desc
+
+// desc = newest first ("what's happening now?")
+// asc  = oldest first (timelines: "how did this attack unfold?")
+// Mistake I made: "take 10 desc". take never sorts, so it can't use desc.

@@ -1,0 +1,15 @@
+// 2.6 Making results readable
+// Results are evidence someone else will read: rename, add context, label.
+
+DeviceLogonEvents
+| where Timestamp > ago(24h)
+| where ActionType in ("LogonSuccess", "LogonFailed")
+| extend HourOfDay = hourofday(Timestamp)          // 0–23, UTC (3 = 10 PM Eastern)
+| extend Status = case(
+    ActionType == "LogonSuccess", "SUCCESS",
+    ActionType == "LogonFailed", "FAILED",
+    "UNKNOWN")
+| project Time = Timestamp, User = AccountName, Device = DeviceName, Status, HourOfDay
+
+// extend ADDS a column and keeps the rest. project KEEPS ONLY what you list (and can rename).
+// dayofweek() returns a time span like 6.00:00:00 (6 days after Sunday = Saturday), in UTC.
