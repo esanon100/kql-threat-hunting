@@ -1,3 +1,4 @@
+[README.md](https://github.com/user-attachments/files/36067830/README.md)
 # KQL Threat Hunting
 
 KQL queries and threat-hunting write-ups from hands-on SOC labs in **Microsoft Sentinel** and **Microsoft Defender for Endpoint**, run against live Azure VMs in The Cyber Range.
@@ -10,8 +11,8 @@ Every query is commented in plain English: what it looks for, why an analyst wou
 |---|---|---|
 | [`01-foundations`](01-foundations/) | Logs, tables, the Log Analytics workspace, sparse data | ✅ Complete |
 | [`02-kql-fundamentals`](02-kql-fundamentals/) | Filtering, time windows and UTC, sorting, aggregation, readable results | ✅ Complete |
-| `03-devicelogonevents` | Schema, LogonType, FailureReason, Protocol, AdditionalFields | 🔄 In progress |
-| `04-threat-hunting` | Brute force, password spray, external access, privilege escalation, lateral movement | ⏳ Up next |
+| [`03-devicelogonevents`](03-devicelogonevents/) | Schema, LogonType, FailureReason, Protocol, AdditionalFields | ✅ Complete |
+| `04-threat-hunting` | Brute force, password spray, external access, privilege escalation, lateral movement | 🔄 In progress |
 | `05-advanced` | `join`, `let`, time-series analysis | ⏳ Up next |
 | `06-investigations` | Full incident write-ups with timelines and IOCs | ⏳ Up next |
 
