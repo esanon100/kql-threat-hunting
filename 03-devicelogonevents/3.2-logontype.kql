@@ -1,0 +1,25 @@
+// 3.2 LogonType: HOW someone authenticated
+// Common types: Interactive (2, at the keyboard), Network (3, file shares/SSH),
+// Service (5, automated), RemoteInteractive (10, RDP)
+
+// Map of how logons happen in the environment
+DeviceLogonEvents
+| where TimeGenerated > ago(7d)
+| summarize Logons = count() by LogonType
+| order by Logons desc
+
+// RDP logons (RemoteInteractive)
+DeviceLogonEvents
+| where TimeGenerated > ago(7d)
+| where LogonType == "RemoteInteractive"
+
+// Brute-force signal: failed NETWORK logons from the internet.
+// Lesson learned: failed RDP guessing usually appears as failed Network logons,
+// because Network Level Authentication checks the password first.
+// In the lab, all 391 RemoteInteractive logons in 7 days were successes.
+DeviceLogonEvents
+| where TimeGenerated > ago(24h)
+| where LogonType == "Network" and ActionType == "LogonFailed"
+| where RemoteIPType == "Public"
+| summarize FailedAttempts = count() by RemoteIP
+| top 10 by FailedAttempts desc
