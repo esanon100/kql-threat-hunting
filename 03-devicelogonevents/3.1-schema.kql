@@ -1,0 +1,31 @@
+// 3.1 Understanding the DeviceLogonEvents schema
+// Every column answers one of five questions:
+//   WHO (Identity)      AccountName, AccountDomain, AccountSid
+//   WHAT (Action)       ActionType, LogonType, FailureReason
+//   WHERE (Device)      DeviceName, DeviceId
+//   FROM WHERE / HOW    RemoteIP, RemoteIPType, RemotePort, Protocol
+//   TRIGGERED BY        InitiatingProcessFileName, InitiatingProcessAccountName
+
+// See every column and its type
+DeviceLogonEvents
+| getschema
+
+// Evidence view: one column per question
+DeviceLogonEvents
+| where TimeGenerated > ago(24h)
+| project Timestamp, AccountName, AccountDomain, ActionType, LogonType, FailureReason,
+          DeviceName, RemoteIP, RemoteIPType, Protocol, InitiatingProcessFileName
+| take 10
+
+// Which programs log people in on their behalf?
+// AccountName = the "guest" checking in; InitiatingProcessAccountName = the "clerk".
+DeviceLogonEvents
+| where TimeGenerated > ago(24h)
+| where AccountName != InitiatingProcessAccountName
+| where isnotempty(InitiatingProcessFileName)
+| summarize Logons = count() by InitiatingProcessFileName
+| top 5 by Logons desc
+// My prediction: an attacker's tool. Result: sshd.exe (858), winlogon.exe (344),
+// lsass.exe (324), svchost.exe (125), all normal system programs.
+// Lesson: guest != clerk is usually normal. An UNKNOWN clerk is the red flag.
+// Watch lsass.exe: attackers target it for credential dumping (e.g. Mimikatz).

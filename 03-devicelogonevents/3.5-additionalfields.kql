@@ -1,0 +1,19 @@
+// 3.5 AdditionalFields: a JSON "bag" of extra details (especially for Linux)
+// Keys: Terminal (ssh, cron, /dev/pts/N), PosixUserId (0 = root, 1000 = regular user),
+//       InitiatingAccountName (who started the session)
+
+// Privilege escalation pattern: a session running as root, started by a non-root user (sudo)
+DeviceLogonEvents
+| where TimeGenerated > ago(7d)
+| extend Terminal = tostring(parse_json(AdditionalFields).Terminal)
+| extend PosixUserId = toint(parse_json(AdditionalFields).PosixUserId)
+| extend InitiatingAccount = tostring(parse_json(AdditionalFields).InitiatingAccountName)
+| where PosixUserId == 0
+| where isnotempty(InitiatingAccount) and InitiatingAccount != "root"
+| summarize Sessions = count() by Terminal
+| order by Sessions desc
+// Lab: about 80 interactive root sessions in a week on /dev/pts/N terminals,
+// started by a regular user (UID 1000). That's the sudo pattern.
+// In a lab it's expected; in production, confirm the user is allowed to use sudo.
+
+// Linux user IDs to know: 0 = root · 1000 = first normal user · 65534 = nobody · 4294967295 = unknown

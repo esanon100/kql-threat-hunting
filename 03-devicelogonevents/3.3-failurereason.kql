@@ -1,0 +1,26 @@
+// 3.3 FailureReason: WHY a logon failed
+
+// What failure reasons exist? (check real values before filtering)
+DeviceLogonEvents
+| where TimeGenerated > ago(7d)
+| where ActionType == "LogonFailed"
+| summarize Failures = count() by FailureReason
+| order by Failures desc
+// Lab (7 days): InvalidUserNameOrPassword 6,827 · blank 5,969 (mostly Linux/SSH)
+//               UnauthorizedLogonType 1,266 · AccountLocked 324 · PasswordExpired 3
+
+// Wrong-password failures per source IP: the brute-force signal
+DeviceLogonEvents
+| where TimeGenerated > ago(24h)
+| where FailureReason == "InvalidUserNameOrPassword"
+| summarize Attempts = count() by RemoteIP
+| top 10 by Attempts desc
+
+// Lockouts: the lockout policy was triggered (attack, or a real user)
+DeviceLogonEvents
+| where TimeGenerated > ago(7d)
+| where FailureReason == "AccountLocked"
+| summarize Lockouts = count() by AccountName, DeviceName
+
+// Lesson: the course lists "LogonTypeRestricted", but in Defender data the real value
+// is "UnauthorizedLogonType". Always run summarize/distinct before trusting a value list.

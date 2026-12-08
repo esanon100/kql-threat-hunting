@@ -1,0 +1,20 @@
+// 3.4 Protocol: HOW authentication happened
+//   NTLM      legacy challenge-response using a password hash, vulnerable to pass-the-hash
+//   Kerberos  modern, time-limited tickets from a domain controller
+//   Negotiate Windows tries Kerberos and falls back to NTLM
+
+DeviceLogonEvents
+| where TimeGenerated > ago(7d)
+| where isnotempty(Protocol)
+| summarize Logons = count() by Protocol
+| order by Logons desc
+// Lab (7 days): Negotiate 37,512 · NTLM 7,767 · Kerberos 2,340
+// NTLM is common here because lab VMs are mostly standalone (no domain).
+// In a company domain, NTLM spikes deserve attention. Compare to what's normal.
+
+// NTLM logons from the internet: worth investigating
+DeviceLogonEvents
+| where TimeGenerated > ago(24h)
+| where Protocol == "NTLM" and RemoteIPType == "Public"
+| summarize Logons = count(), Results = make_set(ActionType) by RemoteIP
+| top 10 by Logons desc
