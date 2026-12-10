@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36067830/README.md)
 # KQL Threat Hunting
 
 KQL queries and threat-hunting write-ups from hands-on SOC labs in **Microsoft Sentinel** and **Microsoft Defender for Endpoint**, run against live Azure VMs in The Cyber Range.
